@@ -1,0 +1,95 @@
+version: '3.8'
+
+services:
+  backend:
+    hostname: s4a-backend
+    image: s4a-backend:latest
+    container_name: s4a-backend
+    ports:
+      - "6063:6063"
+    environment:
+      - S4A_CONNECTOR_HOST=s4a-connector
+      - S4A_HOST=s4a-connector
+      - S4A_CONNECTOR_PORT=5891
+      - S4A_CONNECTOR_PORT_2=5892
+      - S4A_CONNECTOR_STATUS_PORT=5893
+      - DJANGO_SETTINGS_MODULE=S4A.settings
+    restart: unless-stopped
+    networks:
+      - s4a-network
+    depends_on:
+      - connector
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:6063/api/docs/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  connector:
+    hostname: s4a-connector
+    image: s4a-connector:latest
+    container_name: s4a-connector
+    ports:
+      - "5891:5891"
+      - "5892:5892"
+      - "5893:5893"
+      - "11001-11030:11001-11030"
+    volumes:
+      - connector-data:/opt/s4a-connector/SQL4automation
+    environment:
+      - LD_LIBRARY_PATH=/opt/s4a-connector:/opt/s4a-connector/icu74-libs
+    restart: unless-stopped
+    networks:
+      - s4a-network
+
+  query-tool:
+    hostname: s4a-query-tool
+    image: s4a-query-tool:latest
+    container_name: s4a-query-tool
+    ports:
+      - "6062:6062"
+    environment:
+      - PORT=6062
+      - HOSTNAME=0.0.0.0
+      - NODE_ENV=production
+      - NEXT_PUBLIC_BACKEND_PROTOCOL=http
+      - NEXT_PUBLIC_BACKEND_HOST_PORT=s4a-backend:6063
+      - NEXT_PUBLIC_BACKEND_PORT=6063
+      - NEXT_PUBLIC_BACKEND_API_PREFIX=api
+      - NEXT_PUBLIC_WEBSOCKET_PROTOCOL=ws
+      - NEXT_PUBLIC_WS_URL=ws://localhost:6063/ws/config/connector/
+    restart: unless-stopped
+    networks:
+      - s4a-network
+    depends_on:
+      - backend
+
+  config-tool:
+    hostname: s4a-config-tool
+    image: s4a-config-tool:latest
+    container_name: s4a-config-tool
+    ports:
+      - "6061:6061"
+    environment:
+      - PORT=6061
+      - HOSTNAME=0.0.0.0
+      - NODE_ENV=production
+      - NEXT_PUBLIC_BACKEND_PROTOCOL=http
+      - NEXT_PUBLIC_BACKEND_HOST_PORT=s4a-backend:6063
+      - NEXT_PUBLIC_BACKEND_PORT=6063
+      - NEXT_PUBLIC_BACKEND_API_PREFIX=api
+      - NEXT_PUBLIC_WEBSOCKET_PROTOCOL=ws
+      - NEXT_PUBLIC_WS_URL=ws://localhost:6063/ws/config/connector/
+    restart: unless-stopped
+    networks:
+      - s4a-network
+    depends_on:
+      - backend
+
+networks:
+  s4a-network:
+    driver: bridge
+
+volumes:
+  connector-data:
+
