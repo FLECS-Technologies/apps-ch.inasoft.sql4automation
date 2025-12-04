@@ -3,24 +3,5 @@
     "_schemaVersion": "2.0.0",
     "app": "ch.inasoft.sql4automation",
     "version": "##VERSION##",
-    "revision": "##FLECS_VERSION##",
-    "image": "flecs.azurecr.io/ch.inasoft.sql4automation",
-    "multiInstance": false,
-    "editor": ":6061",
-    "args": [],
-    "capabilities": [],
-    "conffiles": [],
-    "devices": [],
-    "env": [],
-    "interactive": true,
-    "ports": [
-        "5891-5893",
-        "11001-11010"
-    ],
-    "startupOptions": [],
-    "volumes": [
-        "s4a_SQL4automation:/var/log/SQL4automation",
-        "s4a_odbc:/etc/odbc",
-        "s4a_hasplm:/root/.hasplm"
-    ]
+    "editor": ":6061"
 }
