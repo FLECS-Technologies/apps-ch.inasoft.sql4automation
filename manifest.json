@@ -6,7 +6,7 @@
     "revision": "##FLECS_VERSION##",
     "image": "flecs.azurecr.io/ch.inasoft.sql4automation",
     "multiInstance": false,
-    "editor": "",
+    "editor": ":6061",
     "args": [],
     "capabilities": [],
     "conffiles": [],
